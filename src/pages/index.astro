@@ -1,0 +1,165 @@
+---
+import { getPostsWithCommentCount } from '../db/helpers';
+
+const posts = await getPostsWithCommentCount();
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kysely + Astro Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: #f5f5f5;
+        padding: 2rem;
+      }
+      
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+      }
+      
+      .subtitle {
+        color: #7f8c8d;
+        margin-bottom: 2rem;
+      }
+      
+      .nav {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #ecf0f1;
+      }
+      
+      .nav a {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      
+      .nav a:hover {
+        text-decoration: underline;
+      }
+      
+      .post-list {
+        list-style: none;
+      }
+      
+      .post-item {
+        padding: 1.5rem;
+        border: 1px solid #ecf0f1;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        transition: box-shadow 0.2s;
+      }
+      
+      .post-item:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+      
+      .post-title {
+        font-size: 1.25rem;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+      }
+      
+      .post-title a {
+        color: inherit;
+        text-decoration: none;
+      }
+      
+      .post-title a:hover {
+        color: #3498db;
+      }
+      
+      .post-meta {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+      }
+      
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-left: 0.5rem;
+      }
+      
+      .badge.published {
+        background: #d4edda;
+        color: #155724;
+      }
+      
+      .badge.draft {
+        background: #fff3cd;
+        color: #856404;
+      }
+      
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #7f8c8d;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Kysely + Astro Demo</h1>
+      <p class="subtitle">A full-stack demo with database migrations and CRUD operations</p>
+      
+      <nav class="nav">
+        <a href="/">Home</a>
+        <a href="/users">Users</a>
+        <a href="/api/posts">API Demo</a>
+      </nav>
+      
+      <h2>Recent Posts</h2>
+      
+      {posts.length === 0 ? (
+        <div class="empty-state">
+          <p>No posts yet. Run <code>npm run db:seed</code> to add sample data!</p>
+        </div>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li class="post-item">
+              <h3 class="post-title">
+                <a href={`/posts/${post.id}`}>{post.title}</a>
+                <span class={`badge ${post.published ? 'published' : 'draft'}`}>
+                  {post.published ? 'Published' : 'Draft'}
+                </span>
+              </h3>
+              <div class="post-meta">
+                By {post.author_username} • 
+                {new Date(post.created_at).toLocaleDateString()} • 
+                {post.comment_count} comment{post.comment_count !== 1 ? 's' : ''}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </body>
+</html>

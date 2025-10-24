@@ -1,0 +1,148 @@
+---
+import { getPostWithAuthor, getCommentsByPostId } from '../../db/helpers';
+
+const { id } = Astro.params;
+const postId = Number(id);
+
+if (!postId || isNaN(postId)) {
+  return Astro.redirect('/');
+}
+
+const post = await getPostWithAuthor(postId);
+
+if (!post) {
+  return Astro.redirect('/');
+}
+
+const comments = await getCommentsByPostId(postId);
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{post.title} - Kysely + Astro Demo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: #f5f5f5;
+        padding: 2rem;
+      }
+      
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      
+      .back-link {
+        color: #3498db;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        display: inline-block;
+      }
+      
+      .back-link:hover {
+        text-decoration: underline;
+      }
+      
+      h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+      }
+      
+      .post-meta {
+        color: #7f8c8d;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #ecf0f1;
+      }
+      
+      .post-content {
+        margin-bottom: 3rem;
+        white-space: pre-wrap;
+      }
+      
+      .comments-section {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid #ecf0f1;
+      }
+      
+      .comments-title {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+      }
+      
+      .comment {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+      }
+      
+      .comment-author {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+      }
+      
+      .comment-date {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+        margin-bottom: 0.5rem;
+      }
+      
+      .comment-content {
+        color: #333;
+      }
+      
+      .no-comments {
+        color: #7f8c8d;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">← Back to all posts</a>
+      
+      <h1>{post.title}</h1>
+      <div class="post-meta">
+        By {post.author_username} • {new Date(post.created_at).toLocaleDateString()}
+      </div>
+      
+      <div class="post-content">
+        {post.content}
+      </div>
+      
+      <div class="comments-section">
+        <h2 class="comments-title">Comments ({comments.length})</h2>
+        
+        {comments.length === 0 ? (
+          <p class="no-comments">No comments yet. Be the first to comment!</p>
+        ) : (
+          comments.map((comment) => (
+            <div class="comment">
+              <div class="comment-author">{comment.author_username}</div>
+              <div class="comment-date">{new Date(comment.created_at).toLocaleDateString()}</div>
+              <div class="comment-content">{comment.content}</div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  </body>
+</html>

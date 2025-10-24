@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+database.db
+database.db-shm
+database.db-wal
+*.log
+.env
+.DS_Store
